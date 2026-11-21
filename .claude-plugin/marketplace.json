@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ratchet",
+  "description": "Goal-driven loops for coding agents, scored by a check the agent can't fool.",
+  "owner": { "name": "imansetia", "url": "https://github.com/imansetia" },
+  "plugins": [
+    {
+      "name": "ratchet",
+      "description": "Reach any goal a command can score, in small checked steps, across one or many repos.",
+      "source": "./",
+      "category": "development",
+      "tags": ["agents", "loop", "tests", "performance", "audit"]
+    }
+  ]
+}

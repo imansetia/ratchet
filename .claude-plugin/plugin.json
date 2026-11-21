@@ -1,0 +1,10 @@
+{
+  "name": "ratchet",
+  "version": "2.0.0",
+  "description": "Give your coding agent a goal and a number. It works in small steps, keeps what the check proves, undoes the rest, and can't edit the check to win.",
+  "author": { "name": "imansetia", "url": "https://github.com/imansetia" },
+  "homepage": "https://github.com/imansetia/ratchet",
+  "repository": "https://github.com/imansetia/ratchet",
+  "license": "MIT",
+  "keywords": ["agents", "skills", "autonomous", "testing", "performance", "audit", "claude-code", "codex"]
+}

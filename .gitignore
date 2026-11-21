@@ -1,0 +1,4 @@
+__pycache__/
+.ratchet/
+.ratchet-safe/
+.DS_Store
