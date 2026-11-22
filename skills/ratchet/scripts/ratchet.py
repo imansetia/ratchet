@@ -1106,6 +1106,9 @@ def parse(argv):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")  # a cp1252 console prints ? for the score bars instead of crashing
     args = parse(argv)
     try:
         os.chdir(repo())

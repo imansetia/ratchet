@@ -92,6 +92,19 @@ class RatchetTest(unittest.TestCase):
         self.assertIn("Score 3 -> 9", output)
         self.assertIn("drop to four", output)
 
+    def test_status_survives_a_console_that_cannot_print_the_bars(self):
+        self.start()
+        Path("value.txt").write_text("5\n")
+        self.run_tool("try", "bump to five")
+        raw = io.BytesIO()
+        console = io.TextIOWrapper(raw, encoding="cp1252")
+        with mock.patch.object(sys, "stdout", console):
+            code = ratchet.main(["status"])
+        console.flush()
+        self.assertEqual(code, 0)
+        self.assertIn(b"Score 3 -> 5", raw.getvalue())
+        self.assertIn(b"Bar 8", raw.getvalue())
+
     def test_folder_locks_match_windows_paths(self):
         with mock.patch.object(ratchet, "SEP", "\\"):
             self.assertEqual(ratchet.posix("bench\\check.sh"), "bench/check.sh")
