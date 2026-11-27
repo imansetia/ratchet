@@ -35,6 +35,7 @@ ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 NUMBER = re.compile(r"[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?")
 BARS = "▁▂▃▄▅▆▇█"
 PLATEAU = 5
+GUARD_PAUSE = 60  # seconds before the one retry of a failed guard
 FILE_LIMIT = 512_000
 KIT_LIMIT = 2_000_000
 COMMIT_LIMIT = 10_000_000
@@ -768,6 +769,10 @@ def scored_step(folder, card, args, roots, trees, step, best, row):
         print(f"step {step} undone  {number(score)} (best {number(best)})  {args.idea}\nOutput: {folder / 'last.txt'}")
         return
     failed = failing_guards(card["guards"], card["timeout"])
+    if failed:  # a timed guard can fail on a machine still hot from the check, so give it one more go
+        print(f"guard failed, trying it once more in {GUARD_PAUSE}s: {failed[0]}", flush=True)
+        time.sleep(GUARD_PAUSE)
+        failed = failing_guards(card["guards"], card["timeout"])
     if put_back(pins):
         failed = ("a guard moved HEAD", "")
     if failed:

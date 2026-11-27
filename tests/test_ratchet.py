@@ -34,6 +34,9 @@ class RatchetTest(unittest.TestCase):
         environment = mock.patch.dict(os.environ, {"RATCHET_HOME": temporary.name})
         environment.start()
         self.addCleanup(environment.stop)
+        pause = mock.patch.object(ratchet, "GUARD_PAUSE", 0)
+        pause.start()
+        self.addCleanup(pause.stop)
         previous = Path.cwd()
         os.chdir(self.repo)
         self.addCleanup(os.chdir, previous)
@@ -119,6 +122,18 @@ class RatchetTest(unittest.TestCase):
         code, output = self.run_tool("try", "seven breaks the guard")
         self.assertIn("guard failed", output)
         self.assertEqual(Path("value.txt").read_text(), "3\n")
+
+    def test_guard_that_fails_once_is_retried(self):
+        # passes at the start, fails on the first try after the check, passes on the retry
+        flaky = Path(os.environ["RATCHET_HOME"]) / "flaky.py"
+        flaky.write_text("import pathlib, sys\ncount = pathlib.Path(__file__).with_suffix('.n')\n"
+                         "n = int(count.read_text()) + 1 if count.exists() else 1\ncount.write_text(str(n))\nsys.exit(n == 2)\n")
+        self.start("--guard", f'"{sys.executable}" "{flaky}"')
+        Path("value.txt").write_text("5\n")
+        code, output = self.run_tool("try", "five, on a flaky guard")
+        self.assertIn("trying it once more", output)
+        self.assertNotIn("guard failed:", output)
+        self.assertEqual(self.card()["best"]["score"], 5)
 
     def test_locked_check_refuses_to_score(self):
         self.start()
